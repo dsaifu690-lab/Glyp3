@@ -15,10 +15,22 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Extract GlyphTune project ZIP
+      - name: Find and extract GlyphTune project ZIP
+        shell: bash
         run: |
-          test -s GlyphTune-project.zip
-          unzip -q GlyphTune-project.zip
+          set -euo pipefail
+          if [[ -s GlyphTune-project-fixed.zip ]]; then
+            ZIP_FILE="GlyphTune-project-fixed.zip"
+          elif [[ -s GlyphTune-project.zip ]]; then
+            ZIP_FILE="GlyphTune-project.zip"
+          else
+            echo "Could not find GlyphTune-project-fixed.zip or GlyphTune-project.zip in the repository root."
+            echo "Files in repository root:"
+            ls -la
+            exit 1
+          fi
+          echo "Extracting ${ZIP_FILE}"
+          unzip -q "${ZIP_FILE}"
           test -f glyphtune/settings.gradle
           test -f glyphtune/app/src/main/AndroidManifest.xml
 
@@ -51,4 +63,3 @@ jobs:
           path: glyphtune/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
-          
